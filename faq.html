@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh">
 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Frequently Asked Questions - BentoPDF</title>
+  <title>常见问题 - 极速PDF工具箱</title>
   <link rel="icon" type="image/svg+xml" href="/images/favicon.svg" />
   <link rel="icon" type="image/png" href="/images/favicon.png" />
   <link rel="apple-touch-icon" href="/images/favicon.png" />
@@ -17,9 +17,9 @@
     <div class="container mx-auto px-4">
       <div class="flex justify-between items-center h-16">
         <div class="flex-shrink-0 flex items-center cursor-pointer" id="home-logo">
-          <img src="/images/favicon.svg" alt="Bento PDF Logo" class="h-8 w-8" />
+          <img src="/images/favicon.svg" alt="极速PDF工具箱 Logo" class="h-8 w-8" />
           <span class="text-white font-bold text-xl ml-2">
-            <a href="index.html">BentoPDF</a>
+            <a href="index.html">极速PDF工具箱</a>
           </span>
         </div>
 
@@ -80,16 +80,13 @@
       <details class="bg-gray-800 border border-gray-700 rounded-lg p-5 group">
         <summary class="flex items-center justify-between cursor-pointer">
           <h3 class="font-semibold text-white text-lg">
-            Are my files safe and private?
+            我的文件安全吗？会怎么处理？
           </h3>
           <i data-lucide="plus" class="w-6 h-6 text-indigo-400 icon flex-shrink-0"></i>
         </summary>
         <div class="mt-4 text-gray-400">
           <p>
-            <strong>Absolutely.</strong> This is the most important feature of
-            BentoPDF. All processing happens 100% locally in your web browser.
-            Your files are never uploaded to any server, which means we—or
-            anyone else—can never see them. Your privacy is guaranteed.
+            <strong>完全安全。</strong> 所有处理都在你的浏览器本地完成，文件不会被上传到任何服务器，所以没人能看到你的文档，隐私有保障。
           </p>
         </div>
       </details>
@@ -97,16 +94,13 @@
       <details class="bg-gray-800 border border-gray-700 rounded-lg p-5 group">
         <summary class="flex items-center justify-between cursor-pointer">
           <h3 class="font-semibold text-white text-lg">
-            Is BentoPDF really free? What's the catch?
+            真的免费吗？有没有套路？
           </h3>
           <i data-lucide="plus" class="w-6 h-6 text-indigo-400 icon flex-shrink-0"></i>
         </summary>
         <div class="mt-4 text-gray-400">
           <p>
-            Yes, it's completely free, and there's no catch. There are no
-            hidden fees, no subscription plans, no usage limits, and no
-            premium-only features. We believe essential tools should be
-            accessible to everyone.
+            是的，完全免费，没有套路。没有隐藏收费，没有订阅，没有使用次数或文件大小限制，也没有“高级功能”付费墙。我们认为基础工具应该人人可用。
           </p>
         </div>
       </details>
@@ -114,18 +108,13 @@
       <details class="bg-gray-800 border border-gray-700 rounded-lg p-5 group">
         <summary class="flex items-center justify-between cursor-pointer">
           <h3 class="font-semibold text-white text-lg">
-            Do I need an internet connection to use the tools?
+            使用这些工具需要联网吗？
           </h3>
           <i data-lucide="plus" class="w-6 h-6 text-indigo-400 icon flex-shrink-0"></i>
         </summary>
         <div class="mt-4 text-gray-400">
           <p>
-            After you load the website for the first time, most tools will
-            work completely offline! Because all the processing libraries are
-            loaded into your browser, you can disconnect from the internet and
-            continue to merge, split, compress, and edit your PDFs securely.
-            Some niche tools that require external data (like Markdown to PDF
-            with web images) may need a connection.
+            首次打开页面加载完成后，大部分工具都可以离线使用！处理库已经在浏览器中，本地即可合并、拆分、压缩和编辑 PDF。少数需要外部数据的场景才需要联网。
           </p>
         </div>
       </details>
@@ -133,17 +122,13 @@
       <details class="bg-gray-800 border border-gray-700 rounded-lg p-5 group">
         <summary class="flex items-center justify-between cursor-pointer">
           <h3 class="font-semibold text-white text-lg">
-            Are there any file size or usage limitations?
+            有文件大小或使用次数限制吗？
           </h3>
           <i data-lucide="plus" class="w-6 h-6 text-indigo-400 icon flex-shrink-0"></i>
         </summary>
         <div class="mt-4 text-gray-400">
           <p>
-            No, we do not impose any artificial limits on file size, the
-            number of files, or how many times you can use a tool. The only
-            practical limitation is the processing power and memory of your
-            own computer, as very large or complex files may take longer to
-            process.
+            没有任何人为限制。唯一的限制来自你设备的性能，超大或复杂文件可能处理更久。
           </p>
         </div>
       </details>
@@ -151,24 +136,21 @@
       <details class="bg-gray-800 border border-gray-700 rounded-lg p-5 group">
         <summary class="flex items-center justify-between cursor-pointer">
           <h3 class="font-semibold text-white text-lg">
-            Why did my PDF fail to process?
+            为什么我的 PDF 处理失败？
           </h3>
           <i data-lucide="plus" class="w-6 h-6 text-indigo-400 icon flex-shrink-0"></i>
         </summary>
         <div class="mt-4 text-gray-400">
-          <p>Failures are rare but can happen for a few reasons:</p>
+          <p>失败很少见，常见原因包括：</p>
           <ul class="list-disc list-inside mt-2 space-y-1">
             <li>
-              The PDF might be corrupted or not compliant with standard
-              specifications.
+              PDF 文件已损坏或不符合标准规范。
             </li>
             <li>
-              The file could be encrypted with a password you don't have.
-              Please use our Decrypt tool first.
+              文件被加密且你没有密码，先使用“解密”工具。
             </li>
             <li>
-              The file might be a special "XFA" or dynamic form-based PDF,
-              which some of our tools cannot process.
+              文件是特殊的 XFA/动态表单 PDF，部分工具暂不支持。
             </li>
           </ul>
         </div>
@@ -177,20 +159,13 @@
       <details class="bg-gray-800 border border-gray-700 rounded-lg p-5 group">
         <summary class="flex items-center justify-between cursor-pointer">
           <h3 class="font-semibold text-white text-lg">
-            Do you track my activity on BentoPDF?
+            你们会跟踪或收集我的使用数据吗？
           </h3>
           <i data-lucide="plus" class="w-6 h-6 text-indigo-400 icon flex-shrink-0"></i>
         </summary>
         <div class="mt-4 text-gray-400">
           <p>
-            We care about your privacy. BentoPDF does not track personal
-            information. We use
-            <a href="https://simpleanalytics.com" class="text-indigo-400 hover:underline" target="_blank"
-              rel="noopener noreferrer">Simple Analytics</a>
-            solely to see anonymous visit counts. This means we can know how
-            many users visit our site, but
-            <strong>we never know who you are</strong>. Simple Analytics is
-            fully GDPR-compliant and respects your privacy.
+            我们重视隐私。不会收集可识别个人的信息。仅使用 <a href="https://simpleanalytics.com" class="text-indigo-400 hover:underline" target="_blank" rel="noopener noreferrer">Simple Analytics</a> 查看匿名访问量，不会知道你是谁，且符合 GDPR。
           </p>
         </div>
       </details>
@@ -198,18 +173,13 @@
       <details class="bg-gray-800 border border-gray-700 rounded-lg p-5 group">
         <summary class="flex items-center justify-between cursor-pointer">
           <h3 class="font-semibold text-white text-lg">
-            What technology does BentoPDF use?
+            这个工具箱使用了哪些技术？
           </h3>
           <i data-lucide="plus" class="w-6 h-6 text-indigo-400 icon flex-shrink-0"></i>
         </summary>
         <div class="mt-4 text-gray-400">
           <p>
-            BentoPDF is built on the power of modern web technologies. We
-            primarily use JavaScript libraries like
-            <strong>PDF-lib.js</strong> and <strong>PDFKit.js</strong> that
-            are compiled to run efficiently in your browser via WebAssembly.
-            This allows for powerful, server-like processing without your data
-            ever leaving your machine.
+            极速PDF工具箱基于现代 Web 技术，主要使用 <strong>PDF-lib.js</strong>、<strong>PDFKit.js</strong> 等库，并通过 WebAssembly 在浏览器高效运行，实现本地的“类服务器”处理，同时文件不离开你的设备。
           </p>
         </div>
       </details>
@@ -237,11 +207,11 @@
       <div class="grid grid-cols-1 md:grid-cols-4 gap-8 text-center md:text-left">
         <div class="mb-8 md:mb-0">
           <div class="flex items-center justify-center md:justify-start mb-4">
-            <img src="/images/favicon.svg" alt="Bento PDF Logo" class="h-10 w-10 mr-3" />
-            <span class="text-xl font-bold text-white">BentoPDF</span>
+            <img src="/images/favicon.svg" alt="极速PDF工具箱 Logo" class="h-10 w-10 mr-3" />
+            <span class="text-xl font-bold text-white">极速PDF工具箱</span>
           </div>
           <p class="text-gray-400 text-sm">
-            &copy; 2025 BentoPDF. All rights reserved.
+            © 2025 极速PDF工具箱. 保留所有权利.
           </p>
           <p class="text-gray-500 text-xs mt-2">
             Version <span id="app-version"></span>
@@ -279,38 +249,11 @@
         </div>
 
         <div>
-          <h3 class="font-bold text-white mb-4">Follow Us</h3>
-          <div class="flex justify-center md:justify-start space-x-4">
-            <a href="https://github.com/alam00000/bentopdf" target="_blank" rel="noopener noreferrer"
-              class="text-gray-400 hover:text-indigo-400" title="GitHub">
-              <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path fill-rule="evenodd"
-                  d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
-                  clip-rule="evenodd" />
-              </svg>
-            </a>
-            <a href="https://discord.gg/Bgq3Ay3f2w" target="_blank" rel="noopener noreferrer"
-              class="text-gray-400 hover:text-indigo-400" title="Discord">
-              <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515a.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0a12.64 12.64 0 0 0-.617-1.25a.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057a19.9 19.9 0 0 0 5.993 3.03a.078.078 0 0 0 .084-.028a14.09 14.09 0 0 0 1.226-1.994a.076.076 0 0 0-.041-.106a13.107 13.107 0 0 1-1.872-.892a.077.077 0 0 1-.008-.128a10.2 10.2 0 0 0 .372-.292a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127a12.299 12.299 0 0 1-1.873.892a.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028a19.839 19.839 0 0 0 6.002-3.03a.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419c0-1.333.956-2.419 2.157-2.419c1.21 0 2.176 1.096 2.157 2.42c0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419c0-1.333.955-2.419 2.157-2.419c1.21 0 2.176 1.096 2.157 2.42c0 1.333-.946 2.418-2.157 2.418z" />
-              </svg>
-            </a>
-            <a href="https://www.instagram.com/thebentopdf/" class="text-gray-400 hover:text-indigo-400"
-              title="Instagram">
-              <i data-lucide="instagram"></i>
-            </a>
-            <a href="https://www.linkedin.com/company/bentopdf/" class="text-gray-400 hover:text-indigo-400"
-              title="LinkedIn">
-              <i data-lucide="linkedin"></i>
-            </a>
-            <a href="https://x.com/BentoPDF" class="text-gray-400 hover:text-indigo-400" title="X (Twitter)">
-              <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-              </svg>
-            </a>
-          </div>
+          <h3 class="font-bold text-white mb-4">联系 / 支持</h3>
+          <p class="text-gray-400 text-sm leading-relaxed">
+            如需合作或授权，请邮件 <a href="mailto:kaysky987@gmail.com" class="text-indigo-400 hover:text-indigo-300">kaysky987@gmail.com</a><br>
+            欢迎通过首页的“扫码支持”进行赞赏。
+          </p>
         </div>
       </div>
     </div>
