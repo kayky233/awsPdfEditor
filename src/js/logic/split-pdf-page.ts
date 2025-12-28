@@ -180,6 +180,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     batchSize: 8,
                     useLazyLoading: true,
                     lazyLoadMargin: '400px',
+                    virtualize: true,
+                    maxRendered: 80,
                     onProgress: (current, total) => {
                         showLoader(`Rendering page previews: ${current}/${total}`);
                     },

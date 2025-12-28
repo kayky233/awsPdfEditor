@@ -13,6 +13,49 @@ const init = async () => {
   await initI18n();
   injectLanguageSwitcher();
   applyTranslations();
+  // Track and show local usage count
+  const trackUsageCount = () => {
+    const key = 'usageCount';
+    const current = parseInt(localStorage.getItem(key) || '0', 10);
+    const next = isNaN(current) ? 1 : current + 1;
+    localStorage.setItem(key, next.toString());
+    document.querySelectorAll('[data-usage-count]').forEach((el) => {
+      el.textContent = next.toString();
+    });
+  };
+  trackUsageCount();
+
+  // Lightweight global visit counter (requires backend endpoint)
+  const COUNTER_ENDPOINT = import.meta.env.VITE_COUNTER_ENDPOINT || '';
+  const updateGlobalCount = async () => {
+    if (!COUNTER_ENDPOINT) return;
+
+    // Only hit once per session
+    const hitKey = 'counter-hit';
+    if (!sessionStorage.getItem(hitKey)) {
+      sessionStorage.setItem(hitKey, '1');
+      fetch(`${COUNTER_ENDPOINT}/hit`, { method: 'POST' }).catch(() => { /* ignore */ });
+    }
+
+    try {
+      const res = await fetch(`${COUNTER_ENDPOINT}/count`, { cache: 'no-store' });
+      if (!res.ok) throw new Error('bad status');
+      const data = await res.json();
+      const total = data?.total ?? data?.count;
+      if (typeof total === 'number') {
+        document.querySelectorAll('[data-global-count]').forEach((el) => {
+          el.textContent = total.toString();
+        });
+      }
+    } catch (e) {
+      // graceful fallback
+      document.querySelectorAll('[data-global-count]').forEach((el) => {
+        el.textContent = 'N/A';
+      });
+      console.warn('Global counter unavailable', e);
+    }
+  };
+  updateGlobalCount();
 
   pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString();
   if (__SIMPLE_MODE__) {

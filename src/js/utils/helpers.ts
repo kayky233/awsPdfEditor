@@ -69,15 +69,38 @@ export const formatBytes = (bytes: any, decimals = 1) => {
   return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
 };
 
+const pad = (n: number) => n.toString().padStart(2, '0');
+export const buildDownloadName = (originalName: string, newExt = 'pdf'): string => {
+  const now = new Date();
+  const timestamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+  const base = originalName.replace(/\.[^.]+$/, '');
+  return `${base}_${timestamp}.${newExt}`;
+};
+
 export const downloadFile = (blob: Blob, filename: string): void => {
+  const autoExtMatch = filename.toLowerCase().match(/\.(pdf|png|jpg|jpeg|webp|bmp|tiff)$/);
+  const finalName = autoExtMatch ? buildDownloadName(filename, autoExtMatch[1]) : filename;
   const url = URL.createObjectURL(blob);
+
+  // Download pre-view: open a new tab for PDF / image before download
+  if (autoExtMatch) {
+    try {
+      window.open(url, '_blank', 'noopener,noreferrer');
+    } catch (e) {
+      console.warn('Preview window blocked by browser:', e);
+    }
+  }
+
   const a = document.createElement('a');
   a.href = url;
-  a.download = filename;
+  a.download = finalName;
   document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  setTimeout(() => {
+    a.click();
+    document.body.removeChild(a);
+    // Delay revoke to keep preview tab alive
+    setTimeout(() => URL.revokeObjectURL(url), 8000);
+  }, 100);
 };
 
 export const readFileAsArrayBuffer = (file: any) => {

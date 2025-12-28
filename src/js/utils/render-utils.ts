@@ -10,6 +10,8 @@ export interface RenderConfig {
     useLazyLoading?: boolean;
     lazyLoadMargin?: string;
     eagerLoadBatches?: number; // Number of batches to load ahead eagerly (default: 2)
+    virtualize?: boolean;      // Recycle offscreen rendered pages back to placeholders
+    maxRendered?: number;      // Max rendered pages kept in DOM before recycling
     onProgress?: (current: number, total: number) => void;
     onPageRendered?: (pageIndex: number, element: HTMLElement) => void;
     onBatchComplete?: () => void;
@@ -33,18 +35,26 @@ interface PageTask {
  */
 interface LazyLoadState {
     observer: IntersectionObserver | null;
+    recycleObserver: IntersectionObserver | null;
     pendingTasks: Map<HTMLElement, PageTask>;
+    taskByPage: Map<number, PageTask>;
     isRendering: boolean;
     eagerLoadQueue: PageTask[];
     nextEagerIndex: number;
+    renderedCount: number;
+    maxRendered: number;
 }
 
 const lazyLoadState: LazyLoadState = {
     observer: null,
+    recycleObserver: null,
     pendingTasks: new Map(),
+    taskByPage: new Map(),
     isRendering: false,
     eagerLoadQueue: [],
     nextEagerIndex: 0,
+    renderedCount: 0,
+    maxRendered: 120,
 };
 
 /**
@@ -116,6 +126,10 @@ async function renderPageBatch(
             );
 
             const wrapper = task.createWrapper(canvas, task.pageNumber, task.fileName);
+            // Ensure datasets exist for virtualization
+            wrapper.dataset.pageNumber = task.pageNumber.toString();
+            if (task.fileName) wrapper.dataset.fileName = task.fileName;
+            wrapper.dataset.rendered = 'true';
 
             // Find and replace the placeholder for this specific page number
             const placeholder = task.container.querySelector(
@@ -129,6 +143,11 @@ async function renderPageBatch(
                 // Fallback: shouldn't happen with new approach, but just in case
                 console.warn(`No placeholder found for page ${task.pageNumber}, appending instead`);
                 task.container.appendChild(wrapper);
+            }
+
+            lazyLoadState.renderedCount++;
+            if (lazyLoadState.recycleObserver) {
+                lazyLoadState.recycleObserver.observe(wrapper);
             }
 
             return wrapper;
@@ -192,6 +211,48 @@ function setupLazyRendering(
 }
 
 /**
+ * Recycle observer: when rendered pages leave viewport, replace with placeholder to save memory.
+ */
+function setupRecycleRendering(
+    container: HTMLElement,
+    config: RenderConfig
+): IntersectionObserver {
+    const options = {
+        root: container.closest('.overflow-auto') || null,
+        rootMargin: config.lazyLoadMargin || '200px',
+        threshold: 0,
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) return;
+            if (lazyLoadState.renderedCount <= lazyLoadState.maxRendered) return;
+
+            const wrapper = entry.target as HTMLElement;
+            const pageNumber = parseInt(wrapper.dataset.pageNumber || '0', 10);
+            if (!pageNumber) return;
+
+            const task = lazyLoadState.taskByPage.get(pageNumber);
+            if (!task) return;
+
+            const placeholder = createPlaceholder(pageNumber, task.fileName);
+            wrapper.replaceWith(placeholder);
+
+            lazyLoadState.renderedCount = Math.max(0, lazyLoadState.renderedCount - 1);
+
+            // Register back to lazy loader
+            if (lazyLoadState.observer) {
+                lazyLoadState.pendingTasks.set(placeholder, task);
+                lazyLoadState.observer.observe(placeholder);
+            }
+        });
+    }, options);
+
+    lazyLoadState.recycleObserver = observer;
+    return observer;
+}
+
+/**
  * Request idle callback with fallback
  */
 function requestIdleCallbackPolyfill(callback: () => void): void {
@@ -215,14 +276,22 @@ export async function renderPagesProgressively(
         batchSize = 8,  // Increased from 5 to 8 for faster initial render
         useLazyLoading = true,
         eagerLoadBatches = 2, // Eagerly load 1 batch ahead by default
+        virtualize = false,
+        maxRendered = 120,
         onProgress,
         onBatchComplete,
     } = config;
 
+    // Virtualization requires lazy loading to be effective
+    const lazyEnabled = useLazyLoading || virtualize;
+
     const totalPages = pdfjsDoc.numPages;
+    lazyLoadState.maxRendered = maxRendered;
+    lazyLoadState.renderedCount = 0;
+    lazyLoadState.taskByPage.clear();
 
     // Render more pages initially to reduce lazy loading issues
-    const initialRenderCount = useLazyLoading
+    const initialRenderCount = lazyEnabled
         ? Math.min(20, totalPages) // Increased from 12 to 20 pages
         : totalPages;
 
@@ -238,17 +307,19 @@ export async function renderPagesProgressively(
 
     // Create tasks for all pages
     for (let i = 1; i <= totalPages; i++) {
-        tasks.push({
+        const task = {
             pageNumber: i,
             pdfjsDoc,
             container,
             scale: config.useLazyLoading ? 0.3 : 0.5,
             createWrapper,
-        });
+        };
+        tasks.push(task);
+        lazyLoadState.taskByPage.set(i, task);
     }
 
     // If lazy loading is enabled, set up observer for pages beyond initial render
-    if (useLazyLoading && totalPages > initialRenderCount) {
+    if (lazyEnabled && totalPages > initialRenderCount) {
         const observer = setupLazyRendering(container, config);
 
         for (let i = initialRenderCount + 1; i <= totalPages; i++) {
@@ -294,8 +365,13 @@ export async function renderPagesProgressively(
     }
 
     // Start eager loading AFTER initial batch is complete
-    if (useLazyLoading && eagerLoadBatches > 0 && totalPages > initialRenderCount) {
+    if (lazyEnabled && eagerLoadBatches > 0 && totalPages > initialRenderCount) {
         renderEagerBatch(config);
+    }
+
+    // Start recycle observer for virtualization
+    if (virtualize) {
+        setupRecycleRendering(container, { ...config, useLazyLoading: lazyEnabled });
     }
 }
 
@@ -374,8 +450,14 @@ export function cleanupLazyRendering(): void {
         lazyLoadState.observer.disconnect();
         lazyLoadState.observer = null;
     }
+    if (lazyLoadState.recycleObserver) {
+        lazyLoadState.recycleObserver.disconnect();
+        lazyLoadState.recycleObserver = null;
+    }
     lazyLoadState.pendingTasks.clear();
+    lazyLoadState.taskByPage.clear();
     lazyLoadState.isRendering = false;
     lazyLoadState.eagerLoadQueue = [];
     lazyLoadState.nextEagerIndex = 0;
+    lazyLoadState.renderedCount = 0;
 }

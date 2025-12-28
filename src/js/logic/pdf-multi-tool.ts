@@ -416,6 +416,8 @@ async function loadPdfs(files: File[]) {
             batchSize: 8,
             useLazyLoading: true,
             lazyLoadMargin: '400px',
+            virtualize: true,
+            maxRendered: 100,
             onProgress: (current, total) => {
               showLoading(current, total);
             },

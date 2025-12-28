@@ -1,4 +1,4 @@
-import { resetState } from './state.js';
+import { resetState, state } from './state.js';
 import { formatBytes, getPDFDocument } from './utils/helpers.js';
 import { tesseractLanguages } from './config/tesseract-languages.js';
 import { renderPagesProgressively, cleanupLazyRendering } from './utils/render-utils.js';
@@ -352,6 +352,8 @@ export const renderPageThumbnails = async (toolId: any, pdfDoc: any) => {
                 batchSize: 8,
                 useLazyLoading: true,
                 lazyLoadMargin: '300px',
+                virtualize: true,
+                maxRendered: 80,
                 onProgress: (current, total) => {
                     showLoader(`Rendering page previews: ${current}/${total}`);
                 },
@@ -385,26 +387,61 @@ export const renderPageThumbnails = async (toolId: any, pdfDoc: any) => {
  * @param {HTMLElement} container The DOM element to render the list into.
  * @param {File[]} files The array of file objects.
  */
-export const renderFileDisplay = (container: any, files: any) => {
+let fileListSortable: Sortable | null = null;
+
+export const renderFileDisplay = (container: HTMLElement, files: File[]) => {
     container.textContent = '';
-    if (files.length > 0) {
-        files.forEach((file: any) => {
-            const fileDiv = document.createElement('div');
-            fileDiv.className =
-                'flex items-center justify-between bg-gray-700 p-3 rounded-lg text-sm';
-
-            const nameSpan = document.createElement('span');
-            nameSpan.className = 'truncate font-medium text-gray-200';
-            nameSpan.textContent = file.name;
-
-            const sizeSpan = document.createElement('span');
-            sizeSpan.className = 'flex-shrink-0 ml-4 text-gray-400';
-            sizeSpan.textContent = formatBytes(file.size);
-
-            fileDiv.append(nameSpan, sizeSpan);
-            container.appendChild(fileDiv);
-        });
+    if (files.length === 0) {
+        if (fileListSortable) {
+            fileListSortable.destroy();
+            fileListSortable = null;
+        }
+        return;
     }
+
+    files.forEach((file: File, idx: number) => {
+        const fileDiv = document.createElement('div');
+        fileDiv.className =
+            'flex items-center justify-between bg-gray-700 p-3 rounded-lg text-sm gap-3';
+        fileDiv.dataset.index = idx.toString();
+
+        const handle = document.createElement('span');
+        handle.className = 'file-drag-handle cursor-move text-gray-400 hover:text-gray-200';
+        handle.innerHTML = `<i data-lucide="grip-vertical" class="w-4 h-4"></i>`;
+
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'truncate font-medium text-gray-200 flex-1';
+        nameSpan.textContent = file.name;
+
+        const sizeSpan = document.createElement('span');
+        sizeSpan.className = 'flex-shrink-0 ml-2 text-gray-400';
+        sizeSpan.textContent = formatBytes(file.size);
+
+        fileDiv.append(handle, nameSpan, sizeSpan);
+        container.appendChild(fileDiv);
+    });
+
+    createIcons({ icons });
+
+    if (fileListSortable) {
+        fileListSortable.destroy();
+    }
+
+    fileListSortable = Sortable.create(container, {
+        animation: 150,
+        handle: '.file-drag-handle',
+        onEnd: () => {
+            const ordered: File[] = [];
+            container.querySelectorAll<HTMLElement>('[data-index]').forEach((el) => {
+                const originalIndex = parseInt(el.dataset.index || '0', 10);
+                const file = files[originalIndex];
+                if (file) ordered.push(file);
+            });
+            state.files = ordered;
+            // Re-render to refresh indices
+            renderFileDisplay(container, state.files);
+        },
+    });
 };
 
 const createFileInputHTML = (options = {}) => {

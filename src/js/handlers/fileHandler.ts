@@ -569,19 +569,16 @@ async function handleMultiFileUpload(toolId) {
       }
     });
 
-    const pdfFilesLoaded = await Promise.all(
-      pdfFilesUnloaded.map(async (file) => {
-        const pdfBytes = await readFileAsArrayBuffer(file);
-        const pdfDoc = await PDFLibDocument.load(pdfBytes as ArrayBuffer, {
-          ignoreEncryption: true,
-        });
-
-        return {
-          file,
-          pdfDoc,
-        };
-      })
-    );
+    const pdfFilesLoaded: { file: File; pdfDoc: PDFLibDocument }[] = [];
+    for (let i = 0; i < pdfFilesUnloaded.length; i++) {
+      const file = pdfFilesUnloaded[i];
+      showLoader(`读取 PDF (${i + 1}/${pdfFilesUnloaded.length})...`);
+      const pdfBytes = await readFileAsArrayBuffer(file);
+      const pdfDoc = await PDFLibDocument.load(pdfBytes as ArrayBuffer, {
+        ignoreEncryption: true,
+      });
+      pdfFilesLoaded.push({ file, pdfDoc });
+    }
 
     const foundEncryptedPDFs = pdfFilesLoaded.filter(
       (pdf) => pdf.pdfDoc.isEncrypted
@@ -761,6 +758,8 @@ export function setupFileInputHandler(toolId) {
       if (newFiles.length === 0) return;
     }
 
+    showLoader(`正在导入文件 (${newFiles.length} 个)...`);
+
     if (!isMultiFileTool || isFirstUpload) {
       state.files = newFiles;
     } else {
@@ -778,6 +777,8 @@ export function setupFileInputHandler(toolId) {
       fileControls.classList.remove('hidden');
       createIcons({ icons });
     }
+
+    hideLoader();
 
     if (isMultiFileTool) {
       if (toolId === 'txt-to-pdf' || toolId === 'compress' || toolId === 'extract-attachments' || toolId === 'flatten') {

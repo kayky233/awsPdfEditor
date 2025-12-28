@@ -146,6 +146,8 @@ async function renderThumbnails() {
             useLazyLoading: true,
             lazyLoadMargin: '200px',
             eagerLoadBatches: 2,
+            virtualize: true,
+            maxRendered: 80,
             onBatchComplete: function () {
                 createIcons({ icons });
             }

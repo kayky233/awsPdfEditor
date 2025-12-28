@@ -26,6 +26,17 @@ const pageState: OcrState = {
     searchablePdfBytes: null,
 };
 
+const LANG_RECENT_KEY = 'ocrRecentLangs';
+
+const langGroups: { label: string; codes: string[] }[] = [
+    { label: '中英', codes: ['chi_sim', 'eng'] },
+    { label: '中日韩', codes: ['chi_sim', 'jpn', 'kor'] },
+    { label: '中英韩', codes: ['chi_sim', 'eng', 'kor'] },
+    { label: '英+西欧', codes: ['eng', 'fra', 'deu', 'spa', 'ita', 'por'] },
+    { label: '英+东南亚', codes: ['eng', 'ind', 'msa', 'vie'] },
+    { label: '数字+票据', codes: ['eng', 'chi_sim', 'chi_tra', 'jpn', 'kor'] },
+];
+
 const whitelistPresets: Record<string, string> = {
     alphanumeric: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 .,!?-\'"',
     'numbers-currency': '0123456789$€£¥.,- ',
@@ -388,6 +399,101 @@ function handleFileSelect(files: FileList | null) {
     }
 }
 
+function getRecentLangs(): string[] {
+    try {
+        const raw = localStorage.getItem(LANG_RECENT_KEY);
+        if (!raw) return [];
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr)) return arr.slice(0, 8);
+        return [];
+    } catch {
+        return [];
+    }
+}
+
+function setRecentLangs(codes: string[]) {
+    const uniq = Array.from(new Set(codes)).slice(0, 8);
+    localStorage.setItem(LANG_RECENT_KEY, JSON.stringify(uniq));
+}
+
+function updateRecentFromSelection() {
+    const selectedCodes = Array.from(
+        document.querySelectorAll('.lang-checkbox:checked')
+    ).map((cb) => (cb as HTMLInputElement).value);
+    if (selectedCodes.length === 0) return;
+    const current = getRecentLangs();
+    const merged = [...selectedCodes, ...current];
+    setRecentLangs(merged);
+    renderRecentBadges();
+}
+
+function renderRecentBadges() {
+    const recentContainer = document.getElementById('lang-recent');
+    const wrapper = document.getElementById('lang-recent-wrapper');
+    if (!recentContainer || !wrapper) return;
+
+    const recent = getRecentLangs();
+    recentContainer.textContent = '';
+    if (recent.length === 0) {
+        wrapper.classList.add('hidden');
+        return;
+    }
+    wrapper.classList.remove('hidden');
+
+    recent.forEach((code) => {
+        const name = tesseractLanguages[code as keyof typeof tesseractLanguages] || code;
+        const btn = document.createElement('button');
+        btn.className = 'text-xs bg-gray-800 border border-gray-600 text-gray-200 rounded-full px-2 py-1 hover:border-indigo-400';
+        btn.textContent = name;
+        btn.dataset.code = code;
+        btn.onclick = () => {
+            applyLanguageSelection([code], { replace: false });
+        };
+        recentContainer.appendChild(btn);
+    });
+}
+
+function applyLanguageSelection(codes: string[], options: { replace?: boolean } = {}) {
+    const checkboxes = document.querySelectorAll('.lang-checkbox') as NodeListOf<HTMLInputElement>;
+    if (options.replace) {
+        checkboxes.forEach((cb) => (cb.checked = false));
+    }
+    checkboxes.forEach((cb) => {
+        if (codes.includes(cb.value)) cb.checked = true;
+    });
+    updateSelectedDisplayAndButton();
+    updateRecentFromSelection();
+}
+
+function renderQuickGroups() {
+    const container = document.getElementById('lang-quick-groups');
+    if (!container) return;
+    container.textContent = '';
+    langGroups.forEach(({ label, codes }) => {
+        const btn = document.createElement('button');
+        btn.className = 'text-xs bg-indigo-900/40 border border-indigo-500/50 text-indigo-200 rounded-full px-3 py-1 hover:bg-indigo-800/60';
+        btn.textContent = label;
+        btn.onclick = () => applyLanguageSelection(codes, { replace: true });
+        container.appendChild(btn);
+    });
+}
+
+function updateSelectedDisplayAndButton() {
+    const langList = document.getElementById('lang-list');
+    const selectedLangsDisplay = document.getElementById('selected-langs-display');
+    const processBtn = document.getElementById('process-btn') as HTMLButtonElement;
+    if (!langList) return;
+    const selected = Array.from(
+        langList.querySelectorAll('.lang-checkbox:checked')
+    ).map((cb) => tesseractLanguages[(cb as HTMLInputElement).value as keyof typeof tesseractLanguages]);
+    if (selectedLangsDisplay) {
+        selectedLangsDisplay.textContent = selected.length > 0 ? selected.join(', ') : 'None';
+    }
+    if (processBtn) {
+        processBtn.disabled = selected.length === 0;
+    }
+}
+
 function populateLanguageList() {
     const langList = document.getElementById('lang-list');
     if (!langList) return;
@@ -422,8 +528,12 @@ document.addEventListener('DOMContentLoaded', function () {
     const copyBtn = document.getElementById('copy-text-btn');
     const downloadTxtBtn = document.getElementById('download-txt-btn');
     const downloadPdfBtn = document.getElementById('download-searchable-pdf');
+    const quickGroups = document.getElementById('lang-quick-groups');
+    const recentWrapper = document.getElementById('lang-recent-wrapper');
 
     populateLanguageList();
+    renderQuickGroups();
+    renderRecentBadges();
 
     if (backBtn) {
         backBtn.addEventListener('click', function () {
@@ -477,19 +587,20 @@ document.addEventListener('DOMContentLoaded', function () {
         });
 
         langList.addEventListener('change', function () {
-            const selected = Array.from(
-                langList.querySelectorAll('.lang-checkbox:checked')
-            ).map(function (cb) {
-                return tesseractLanguages[(cb as HTMLInputElement).value as keyof typeof tesseractLanguages];
-            });
+            updateSelectedDisplayAndButton();
+            updateRecentFromSelection();
+        });
+    }
 
-            if (selectedLangsDisplay) {
-                selectedLangsDisplay.textContent = selected.length > 0 ? selected.join(', ') : 'None';
-            }
-
-            if (processBtn) {
-                processBtn.disabled = selected.length === 0;
-            }
+    // Quick groups + recent badges re-render on load
+    if (quickGroups) {
+        quickGroups.addEventListener('click', () => {
+            updateSelectedDisplayAndButton();
+        });
+    }
+    if (recentWrapper) {
+        recentWrapper.addEventListener('click', () => {
+            updateSelectedDisplayAndButton();
         });
     }
 

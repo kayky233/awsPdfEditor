@@ -175,6 +175,8 @@ async function renderPageMergeThumbnails() {
                     batchSize: 8,
                     useLazyLoading: true,
                     lazyLoadMargin: '300px',
+                    virtualize: true,
+                    maxRendered: 80,
                     onProgress: (current, total) => {
                         currentPageNumber++;
                         showLoader(
